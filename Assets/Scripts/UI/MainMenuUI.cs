@@ -91,6 +91,11 @@ public class MainMenuUI : MonoBehaviour
             return;
         }
 
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayButtonClick();
+        }
+
         if (GameSessionManager.Instance != null)
         {
             GameSessionManager.Instance.SetPlayerName(playerName);

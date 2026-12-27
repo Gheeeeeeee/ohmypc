@@ -28,10 +28,14 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private ChaserController chaserController;
     [SerializeField] private float stumbleCooldown = 0.5f;
 
+    [Header("Audio")]
+    [SerializeField] private float footstepInterval = 0.3f;
+
     private float verticalVelocity;
     private int currentLane = 0;
     private int previousLane = 0;
     private float lastStumbleTime = -10f;
+    private float footstepTimer;
 
     private CharacterController characterController;
     private Animator animator;
@@ -82,6 +86,28 @@ public class PlayerController : MonoBehaviour
             return;
 
         MovePlayer();
+        HandleFootsteps();
+    }
+
+    private void HandleFootsteps()
+    {
+        // Suara telapak kaki hanya berbunyi saat menyentuh tanah dan tidak sedang slide
+        if (characterController.isGrounded && slideCoroutine == null)
+        {
+            footstepTimer += Time.deltaTime;
+            if (footstepTimer >= footstepInterval)
+            {
+                footstepTimer = 0f;
+                if (AudioManager.Instance != null)
+                {
+                    AudioManager.Instance.PlayFootstep();
+                }
+            }
+        }
+        else
+        {
+            footstepTimer = 0f;
+        }
     }
 
     // Callback saat tombol A / Left Arrow (-1) atau D / Right Arrow (+1) ditekan
@@ -100,6 +126,7 @@ public class PlayerController : MonoBehaviour
 
             if (wantLeft || wantRight)
             {
+                if (AudioManager.Instance != null) AudioManager.Instance.PlayMoveLane();
                 StartTurn(activeTurnZone);
                 return;
             }
@@ -112,11 +139,13 @@ public class PlayerController : MonoBehaviour
         {
             previousLane = currentLane;
             currentLane--;
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayMoveLane();
         }
         else if (direction > 0f && currentLane < 2)
         {
             previousLane = currentLane;
             currentLane++;
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayMoveLane();
         }
     }
 
@@ -175,6 +204,11 @@ public class PlayerController : MonoBehaviour
                 animator.ResetTrigger("Slide");
                 animator.SetTrigger("Jump");
             }
+
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlayJump();
+            }
         }
     }
 
@@ -197,6 +231,11 @@ public class PlayerController : MonoBehaviour
         if (!characterController.isGrounded)
         {
             verticalVelocity = -airSlideDownSpeed;
+        }
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySlide();
         }
 
         slideCoroutine = StartCoroutine(SlideRoutine());
@@ -331,13 +370,19 @@ public class PlayerController : MonoBehaviour
             }
             else
             {
+                if (AudioManager.Instance != null) AudioManager.Instance.PlayStumble();
                 chaserController.TriggerChase();
             }
+        }
+        else
+        {
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayStumble();
         }
     }
 
     private void TriggerLose()
     {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayCrash();
         if (animator != null) animator.SetTrigger("Hit");
         if (chaserController != null) chaserController.CatchPlayer();
         if (GameManager.Instance != null) GameManager.Instance.TriggerGameOver();
