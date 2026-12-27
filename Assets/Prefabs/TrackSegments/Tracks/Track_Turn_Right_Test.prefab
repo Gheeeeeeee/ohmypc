@@ -214,13 +214,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4653189744646642236}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -3, y: 0.5, z: 4}
   m_LocalScale: {x: 0.3, y: 1, z: 8.3}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3126710129562773823}
-  m_Father: {fileID: 1639459530867550095}
+  m_Father: {fileID: 1167559734167911021}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &2742033360751272118
 BoxCollider:
@@ -343,8 +343,6 @@ Transform:
   - {fileID: 2968456390637262418}
   - {fileID: 6304578779198475972}
   - {fileID: 3481508359225169096}
-  - {fileID: 3058892427131793778}
-  - {fileID: 1753562138836891576}
   - {fileID: 1167559734167911021}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -386,7 +384,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6862145861247035727}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -394,6 +392,8 @@ Transform:
   - {fileID: 7727251113132239134}
   - {fileID: 72131291548080966}
   - {fileID: 115783481595627438}
+  - {fileID: 3058892427131793778}
+  - {fileID: 1753562138836891576}
   m_Father: {fileID: 1639459530867550095}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6963177056699082140
@@ -659,13 +659,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8196562833158813721}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0.5, z: 8}
   m_LocalScale: {x: 6.5, y: 1, z: 0.3}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1039904689993975226}
-  m_Father: {fileID: 1639459530867550095}
+  m_Father: {fileID: 1167559734167911021}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &8341859022552673439
 BoxCollider:
