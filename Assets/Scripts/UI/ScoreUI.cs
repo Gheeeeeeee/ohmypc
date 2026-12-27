@@ -62,6 +62,11 @@ public class ScoreUI : MonoBehaviour
 
     public void OnPlayAgainClicked()
     {
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayButtonClick();
+        }
+
         if (GameSessionManager.Instance != null)
         {
             GameSessionManager.Instance.ResetRunData();
@@ -79,6 +84,11 @@ public class ScoreUI : MonoBehaviour
 
     public void OnMainMenuClicked()
     {
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayButtonClick();
+        }
+
         if (SceneController.Instance != null)
         {
             SceneController.Instance.LoadMainMenu();
