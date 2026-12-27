@@ -1,170 +1,171 @@
-Game ini dibuat untuk ucp 3 dari mata kuliah serious game 
+# `ucp_3_devGame` — Endless Runner (UCP 3 Serious Game)
 
-game yang akan dibuat mengambil konsep seperti game subwaysurf/temple run yang disebut endless run
+Game ini dibuat untuk memenuhi **UCP 3** mata kuliah **Serious Game**, mengambil konsep *endless runner* 3D ala *Subway Surfers* / *Temple Run* dengan mekanik belok 90° dan sistem pengejaran (*Guard Pursuit System*).
 
-Game yang dibuat harus menerapkan semua konsep yang sudah dipelajari selama kuliah, yaitu:
-a. Player input
-b. Trigger/collider
-c. Manipulasi object – instantiate dan destroy
-d. Manipulasi object – perpindahan dan perubahan
-e. Physics
-f. Audio
-g. Coroutine
-h. User Interface
-i. Scene flow
-j. Data Persistence
-Khusus poin d (Perpindahan dan Perubahan object) dan e (Physics), kelompok bisa
-memilih salah satu
+Game ini menerapkan konsep yang telah dipelajari selama perkuliahan:
+* **a. Player input** — New Input System (`Assets/Inputs/PlayerControls.inputactions`: `MoveLane`, `Jump`, `Slide`, serta belok 90° kontekstual di `TurnZone`)
+* **b. Trigger/collider** — `OnTriggerEnter` (`TurnZone`) dan `OnControllerColliderHit` (`Wall`, `Obstacle`)
+* **c. Manipulasi object – `Instantiate` dan `Destroy`** — Pooling lintasan & obstacle (`TrackGenerator`, `ObstaclePooler`), spawn baris `LeaderboardUI`, serta manajemen Singleton
+* **d. Manipulasi object – perpindahan dan perubahan** — Gerak maju, pindah lane, lompat, rotasi 90°, perubahan tinggi collider saat *slide* (`PlayerController`), serta pergerakan Guard (`ChaserController`) *(dipilih dari opsi d/e)*
+* **f. Audio** — `AudioManager` (`AudioSource` BGM `Loop = true` di `MainMenu` & `Result`, serta SFX melalui `PlayOneShot` untuk tombol UI, langkah kaki, pindah jalur, lompat, slide, tersandung, Guard muncul, dan tabrakan)
+* **g. Coroutine** — `TurnRoutine` & `SlideRoutine` (`PlayerController`), `ChaseFlowRoutine` & `CatchFlowRoutine` (`ChaserController`), dan `HandleGameOverRoutine` (`GameplayUI`)
+* **h. User Interface** — UI di `MainMenu`, `Gameplay`, dan `Result` (TextMeshPro, Button, `TMP_InputField`, `LeaderboardPanel` dinamis)
+* **i. Scene flow** — `SceneController` & `Build Settings` (`MainMenu` → `Gameplay` → `Result`)
+* **j. Data Persistence** — `GameSessionManager` (`DontDestroyOnLoad` untuk data antar scene) dan `LeaderboardManager` (simpan & muat skor ke file JSON `leaderboard.json`)
 
-A. Gameplay utama
+---
+
+## A. Gameplay Utama
+
 | Elemen | Mekanisme |
-| -------- | -------- |
-| Player | Berlari secara otomatis |
-| Lane	3 jalur | kiri, tengah, kanan |
-| Movement | Berpindah lane menggunakan input |
-| Kamera | Mengikuti player dari belakang |
-| Score | Bertambah seiring jarak/waktu |
-| Coin | Menambah score ketika dikumpulkan |
-| Obstacle | Menyebabkan game over jika tertabrak |
-|Game Over| Menampilkan score akhir dan pilihan restart/menu |
+| :--- | :--- |
+| **Player** | Berlari otomatis ke depan mengikuti arah hadap (`transform.forward`) |
+| **Lane** | 3 jalur utama (`-1`, `0`, `1`) dengan batas tepi `-2` s/d `2` untuk memicu benturan samping `Wall` |
+| **Movement** | Pindah lane kiri/kanan (`A/D` atau panah), lompat (`W`/Up), slide (`S`/Down), dan belok 90° (`A/D` saat berada di dalam `TurnZone`) |
+| **Track & Obstacle** | Lintasan lurus & belokan kiri/kanan dengan *Object Pooling* serta aturan 3 arah (`+Z`, `-X`, `+X`) agar lintasan tidak bertumpuk |
+| **Kamera** | Menjadi child dari `PlayerRoot` sehingga otomatis mengikuti posisi dan rotasi 90° player |
+| **Score** | Bertambah otomatis seiring jarak tempuh horizontal (XZ) player (`ScoreManager`) |
+| **Obstacle & Wall** | Tabrakan depan dengan `Obstacle` atau ujung `Wall` (lupa belok) langsung Game Over; menyerempet samping `Wall`/`Obstacle` memantul kembali dan memicu Guard |
+| **Game Over** | Memberi jeda singkat untuk animasi tertangkap, menyimpan skor ke session & leaderboard JSON, lalu pindah ke scene `Result` |
 
-B. Chase Mechanic
+---
 
-game dibuat dengan sistem bernama Guard Pursuit System.
+## B. Chase Mechanic (*Guard Pursuit System*)
 
+```text
 NORMAL
    |
-   | Menabrak pembatas
+   | Menabrak dinding samping / menyerempet obstacle (Stumble)
    v
-GUARD VISIBLE
+GUARD VISIBLE (ChaserController.TriggerChase — bertahan ~3 detik)
    |
-   |-- Menabrak pembatas lagi sebelum 3 detik
+   |-- Menabrak pembatas/obstacle lagi sebelum 3 detik (atau tabrak depan)
    |       |
    |       v
-   |    CAUGHT
+   |    CAUGHT (CatchPlayer -> Game Over)
    |
-   |-- Tidak menabrak pembatas selama 3 detik
+   |-- Tidak menabrak lagi selama durasi pengejaran
            |
            v
-        RESET
-
-Angka 3 detik ini hanya nilai awal untuk prototipe. Nanti bisa disesuaikan setelah gameplay diuji.
-
-C. Arsitektur scene Unity
-
-01 — MainMenu
-- Input nama pemain.
-- Tombol Play.
-- Leaderboard di kanan atas.
-- Validasi nama pemain.
-
-02 — Gameplay
-- Player dan kamera.
-- Track Generator.
-- Coin dan obstacle.
-- Guard Pursuit System.
-- Score dan Pause.
-- Game Over.
-
-03 — Score
-- Nama pemain.
-- Final score.
-- Leaderboard.
-- Tombol Play Again.
-- Tombol Main Menu.
-
-Alur scene:
-```text
-  MAIN MENU
-                 |
-           Input Player Name
-                 |
-                PLAY
-                 |
-                 v
-              GAMEPLAY
-                 |
-        Collision / Guard Caught
-                 |
-              GAME OVER
-                 |
-                 v
-           SCORE SCENE
-              /     \
-             /       \
-        PLAY AGAIN   MAIN MENU
-            |           |
-            v           v
-         GAMEPLAY    MAIN MENU
+        RESET (Guard mundur keluar layar & nonaktif)
 ```
-Aturan data antarscene
 
-| Data | Ketika Play Again |
-| -------- | -------- |
-| Nama | pemain	Tetap |
-| Current Score | Reset ke 0 |
-| Coin terkumpul | Reset |
-| Guard State | Reset ke Normal |
-| Posisi player | Reset |
-| Leaderboard | Tetap tersimpan |
-| High Score | Tetap tersimpan |
+---
 
-Arsitektur folder
+## C. Arsitektur Scene Unity
+
+Urutan *Build Settings* (`EditorBuildSettings.asset`): `0 = MainMenu`, `1 = Gameplay`, `2 = Result`.
+
+### `01 — MainMenu` (`MainMenu.unity`)
+* Input nama pemain (`TMP_InputField`).
+* Validasi nama pemain (`PlayButton` nonaktif jika kolom nama kosong atau hanya spasi).
+* Tombol **`PLAY!`** untuk memulai permainan.
+* **`LeaderboardPanel`** di kanan atas menampilkan Top 5 skor tertinggi dari JSON.
+* Menampung manager persisten (`DontDestroyOnLoad`): `SceneController`, `GameSessionManager`, `LeaderboardManager`, dan `AudioManager`.
+
+### `02 — Gameplay` (`Gameplay.unity`)
+* `PlayerRoot` (Player, Kamera, dan Guard) + `ChaserController`.
+* `TrackGenerator` + `ObstaclePooler` (lintasan lurus & belokan 90°).
+* `ScoreManager` & `ScoreText` (skor jarak XZ real-time).
+* `GameManager` & `GameplayUI` (mengelola status Game Over, menyimpan skor ke session & leaderboard, lalu transisi ke `Result`).
+
+### `03 — Result` (`Result.unity`)
+* **`TotalScoreText`** menampilkan skor akhir saat Game Over.
+* **`LeaderboardPanel`** menampilkan Top 5 skor terbaru yang sudah tersimpan di JSON.
+* Tombol **`Play Again`** untuk mengulang `Gameplay` langsung menggunakan **nama pemain yang sama**.
+* Tombol **`Back to Menu`** untuk kembali ke `MainMenu`.
+
+### Alur Scene
+```text
+      MAIN MENU
+          |
+   Input Player Name (Validasi)
+          |
+        PLAY!
+          |
+          v
+       GAMEPLAY
+          |
+  Collision / Guard Caught
+          |
+      GAME OVER (simpan skor & JSON)
+          |
+          v
+     RESULT SCENE
+       /       \
+      /         \
+ PLAY AGAIN   BACK TO MENU
+     |             |
+     v             v
+  GAMEPLAY     MAIN MENU
+```
+
+---
+
+## Aturan Data Antarscene
+
+| Data | Ketika *Play Again* |
+| :--- | :--- |
+| **Nama Pemain** | Tetap dipertahankan (`GameSessionManager`) |
+| **Current Score** | Reset ke `0` |
+| **Guard State** | Reset ke Normal (scene `Gameplay` dimuat ulang) |
+| **Posisi Player & Track** | Reset ke awal |
+| **Leaderboard & High Score** | Tetap tersimpan persisten di `leaderboard.json` |
+
+---
+
+## Arsitektur Folder Proyek
+
 ```text
 Assets/
 │
-├── Art/
-│   ├── Characters/
-│   ├── Environment/
-│   ├── Obstacles/
-│   ├── Coins/
-│   └── UI/
-│
+├── Art/                  # Model karakter, environment, dekorasi, dan tekstur UI
 ├── Audio/
-│   ├── Music/
-│   └── SFX/
-│
+│   ├── Music/            # BGM (farm.mp3)
+│   └── SFX/              # SFX tombol, langkah kaki, gerak lane, lompat, slide, stumble, guard, crash
+├── Inputs/               # PlayerControls.inputactions & PlayerControls.cs
 ├── Materials/
-│
 ├── Prefabs/
-│   ├── Player/
-│   ├── Guard/
-│   ├── TrackSegments/
+│   ├── Characters/       # PlayerRoot.prefab, Guard.prefab, Budak1.prefab
 │   ├── Obstacles/
-│   ├── Coins/
-│   └── UI/
+│   ├── TrackSegments/    # Prefab lintasan lurus & belokan (Track_Straight_01, Track_Turn_Left_01, Track_Turn_Right_01)
+│   └── UI/               # LeaderboardPanel.prefab
 │
 ├── Scenes/
 │   ├── MainMenu.unity
 │   ├── Gameplay.unity
-│   └── Score.unity
+│   └── Result.unity
 │
 ├── Scripts/
 │   ├── Core/
+│   │   ├── AudioManager.cs
 │   │   ├── GameSessionManager.cs
 │   │   └── SceneController.cs
 │   │
-│   ├── Player/
-│   │   ├── PlayerController.cs
-│   │   └── PlayerCollision.cs
+│   ├── Data/
+│   │   └── LeaderboardManager.cs
 │   │
 │   ├── Environment/
+│   │   ├── ObstaclePooler.cs
 │   │   ├── TrackGenerator.cs
-│   │   └── TrackSegment.cs
+│   │   ├── TrackPiece.cs
+│   │   └── TurnZone.cs
 │   │
 │   ├── Gameplay/
+│   │   ├── ChaserController.cs
 │   │   ├── GameManager.cs
-│   │   ├── ScoreManager.cs
-│   │   ├── CoinController.cs
-│   │   └── GuardController.cs
+│   │   └── ScoreManager.cs
 │   │
-│   ├── UI/
-│   │   ├── MainMenuUI.cs
-│   │   ├── GameplayUI.cs
-│   │   └── ScoreUI.cs
+│   ├── Player/
+│   │   ├── CameraFollow.cs
+│   │   └── PlayerController.cs
 │   │
-│   └── Data/
-│       └── LeaderboardManager.cs
+│   └── UI/
+│       ├── GameplayUI.cs
+│       ├── LeaderboardUI.cs
+│       ├── MainMenuUI.cs
+│       └── ScoreUI.cs
 │
-└── Settings/
+├── Settings/             # Konfigurasi URP & Render Pipeline
+└── Testing/              # Aset/prefab eksperimen selama pengembangan
 ```
